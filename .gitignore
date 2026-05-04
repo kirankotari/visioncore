@@ -216,3 +216,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Claude Code: per-developer settings (shared agents under .claude/agents/ are committed)
+.claude/settings.local.json
+
+# Local session memory (remember skill)
+.remember/
