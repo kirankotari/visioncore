@@ -27,17 +27,23 @@ Runtime dependencies are just NumPy and OpenCV — no deep-learning frameworks.
 
 ## Quick start
 
+Aimed at measuring household objects — remotes, spoons, pans, packaging —
+using a coin of known diameter as the calibration reference. A US quarter is
+exactly **24.26 mm** across; common alternatives are listed in
+[`examples/live_measure.py`](examples/live_measure.py).
+
 ```python
 import cv2
 import visioncore as vc
 
-# 1. Calibrate against a credit card (long side = 85.6 mm).
-frame = cv2.imread("card_on_table.jpg")
-# ...let the user click two ends; here we hard-code for the example:
+# 1. Calibrate against a coin laid flat in the same plane as the object.
+#    (US quarter diameter = 24.26 mm.)
+frame = cv2.imread("coin_and_remote.jpg")
+# ...let the user click both edges across the coin; here we hard-code:
 scale = vc.calibrate_scale_from_reference(
-    p1=(412, 388), p2=(987, 402),
-    known_distance_mm=85.6,
-    label="credit-card",
+    p1=(412, 388), p2=(580, 392),
+    known_distance_mm=24.26,
+    label="us-quarter",
 )
 
 # 2. Detect parts in the same scene.
@@ -51,8 +57,8 @@ for det in detections:
 ```
 
 The runnable demo at `examples/live_measure.py` does the same thing live: press
-`c`, click both ends of the card, press `c` again, and the live feed annotates
-every detected object with `{w} x {h} mm`.
+`c`, click both edges of the coin, press `c` again, and the live feed
+annotates every detected object with `{w} x {h} mm`.
 
 ## Design notes
 

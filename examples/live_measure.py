@@ -1,4 +1,8 @@
-"""Live measurement demo.
+"""Live measurement demo: measure household objects (remote, spoon, pan, ...).
+
+Calibrates against a coin of known diameter — a US quarter by default. Place
+the coin flat in the same plane as the objects you want to measure, then
+click two points across its diameter.
 
 Usage
 -----
@@ -7,9 +11,22 @@ Usage
     python examples/live_measure.py
 
 Controls:
-    c   enter calibrate mode, click two ends of a credit card (long side
-        85.6 mm), press ``c`` again to confirm
+    c   enter calibrate mode, click two points across the coin's diameter,
+        press ``c`` again to confirm
     q   quit
+
+Reference dimensions (override ``COIN_DIAMETER_MM`` to switch):
+
+==============  ==============
+Coin            Diameter (mm)
+==============  ==============
+US quarter      24.26
+US nickel       21.21
+US dime         17.91
+US penny        19.05
+Euro 1 EUR      23.25
+Indian 10 INR   27.00
+==============  ==============
 """
 
 from __future__ import annotations
@@ -18,8 +35,9 @@ import cv2
 
 import visioncore as vc
 
-CARD_LONG_SIDE_MM = 85.6
-CALIB_PROMPT = "Click two ends of a credit card, then press 'c' to confirm"
+COIN_DIAMETER_MM = 24.26  # US quarter; change to match the coin you have on hand
+COIN_LABEL = "us-quarter"
+CALIB_PROMPT = "Click both edges across the coin diameter, then press 'c' to confirm"
 
 
 def main() -> None:
@@ -69,7 +87,7 @@ def main() -> None:
                     )
             else:
                 cv2.putText(
-                    view, "Press 'c' to calibrate", (10, 30),
+                    view, "Press 'c' to calibrate against a coin", (10, 30),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 255), 2,
                 )
 
@@ -88,8 +106,8 @@ def main() -> None:
                             state["scale"] = vc.calibrate_scale_from_reference(
                                 state["clicks"][0],
                                 state["clicks"][1],
-                                CARD_LONG_SIDE_MM,
-                                label="credit-card",
+                                COIN_DIAMETER_MM,
+                                label=COIN_LABEL,
                             )
                             state["calibrating"] = False
                             print(f"Calibrated: {state['scale'].mm_per_pixel:.4f} mm/px")
